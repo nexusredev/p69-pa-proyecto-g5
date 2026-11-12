@@ -1,0 +1,12 @@
+﻿bin/
+target/
+build/
+*.class
+*.jar
+.metadata/
+.settings/
+.classpath
+.project
+.vscode/
+.DS_Store
+Thumbs.db
