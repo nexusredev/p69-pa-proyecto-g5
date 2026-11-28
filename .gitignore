@@ -10,3 +10,11 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
+datos/
+/bin/
+.metadata/
+.project
+.classpath
+.settings/
+bin/
+datos/
