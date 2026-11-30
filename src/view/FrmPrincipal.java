@@ -60,7 +60,6 @@ public class FrmPrincipal extends JFrame {
         btnDepartamentos.setPreferredSize(new java.awt.Dimension(250, 60));
         btnResidentes.setPreferredSize(new java.awt.Dimension(250, 60));
 
-        // Abrir ventana de Departamentos
         btnDepartamentos.addActionListener(e -> {
 
             JFrame ventana = new JFrame("Gestión de Departamentos");
@@ -72,10 +71,12 @@ public class FrmPrincipal extends JFrame {
             ventana.setVisible(true);
         });
 
-        // Abrir ventana de Residentes
         btnResidentes.addActionListener(e -> {
-
-            PnlResidentes ventana = new PnlResidentes();
+            JFrame ventana = new JFrame("Gestión de Residentes");
+            ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            ventana.setContentPane(new PnlResidentes());
+            ventana.setSize(780, 560);
+            ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
         });
 
