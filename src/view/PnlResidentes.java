@@ -1,8 +1,9 @@
 package view;
 
+import controller.ControladorDepartamento;
 import controller.ControladorResidente;
-import java.awt.Color;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -11,6 +12,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
+import model.Departamento;
 import model.Residente;
 
 public class PnlResidentes extends JPanel {
@@ -21,7 +23,7 @@ public class PnlResidentes extends JPanel {
     private JTextField txtNombres;
     private JTextField txtTelefono;
     private JTextField txtCorreo;
-    private JTextField txtDepartamento;
+    private JComboBox<String> cmbDepartamento;
     private JTable tblResidentes;
 
     private ControladorResidente controlador;
@@ -79,9 +81,10 @@ public class PnlResidentes extends JPanel {
         lblDepartamento.setBounds(25, 210, 110, 25);
         add(lblDepartamento);
 
-        txtDepartamento = new JTextField();
-        txtDepartamento.setBounds(145, 208, 220, 28);
-        add(txtDepartamento);
+        cmbDepartamento = new JComboBox<>();
+        cmbDepartamento.setBounds(145, 208, 220, 28);
+        add(cmbDepartamento);
+        cargarComboDepartamentos();
 
         JButton btnRegistrar = new JButton("Guardar");
         btnRegistrar.setBounds(410, 56, 130, 32);
@@ -146,7 +149,8 @@ public class PnlResidentes extends JPanel {
         String nombres = txtNombres.getText().trim();
         String telefono = txtTelefono.getText().trim();
         String correo = txtCorreo.getText().trim();
-        String departamento = txtDepartamento.getText().trim();
+        String departamento = (cmbDepartamento.getSelectedItem() != null)
+                ? cmbDepartamento.getSelectedItem().toString() : "";
 
         if (cedula.isEmpty() || nombres.isEmpty() || telefono.isEmpty()
                 || correo.isEmpty() || departamento.isEmpty()) {
@@ -173,7 +177,8 @@ public class PnlResidentes extends JPanel {
         String nombres = txtNombres.getText().trim();
         String telefono = txtTelefono.getText().trim();
         String correo = txtCorreo.getText().trim();
-        String departamento = txtDepartamento.getText().trim();
+        String departamento = (cmbDepartamento.getSelectedItem() != null)
+                ? cmbDepartamento.getSelectedItem().toString() : "";
 
         if (cedula.isEmpty() || nombres.isEmpty() || telefono.isEmpty()
                 || correo.isEmpty() || departamento.isEmpty()) {
@@ -213,7 +218,9 @@ public class PnlResidentes extends JPanel {
         txtNombres.setText("");
         txtTelefono.setText("");
         txtCorreo.setText("");
-        txtDepartamento.setText("");
+        if (cmbDepartamento.getItemCount() > 0) {
+            cmbDepartamento.setSelectedIndex(0);
+        }
         tblResidentes.clearSelection();
     }
 
@@ -224,7 +231,7 @@ public class PnlResidentes extends JPanel {
             txtNombres.setText(tblResidentes.getValueAt(fila, 1).toString());
             txtTelefono.setText(tblResidentes.getValueAt(fila, 2).toString());
             txtCorreo.setText(tblResidentes.getValueAt(fila, 3).toString());
-            txtDepartamento.setText(tblResidentes.getValueAt(fila, 4).toString());
+            cmbDepartamento.setSelectedItem(tblResidentes.getValueAt(fila, 4).toString());
         }
     }
 
@@ -239,6 +246,14 @@ public class PnlResidentes extends JPanel {
                 r.getCorreo(),
                 r.getNumeroDepartamento()
             });
+        }
+    }
+
+    private void cargarComboDepartamentos() {
+        cmbDepartamento.removeAllItems();
+        ControladorDepartamento ctrlDepto = new ControladorDepartamento();
+        for (Departamento d : ctrlDepto.listarDepartamentos()) {
+            cmbDepartamento.addItem(d.getNumero());
         }
     }
 }

@@ -100,7 +100,7 @@ public class PnlDepartamentos extends JPanel {
 
         DefaultTableModel modeloNoEditable = new DefaultTableModel(
             new Object[][] {},
-            new String[] { "Número", "Torre", "Alícuota base", "Ocupado" }
+            new String[] { "Número", "Torre", "Alícuota base", "Estado" }
         ) {
             private static final long serialVersionUID = 1L;
 
@@ -229,7 +229,7 @@ public class PnlDepartamentos extends JPanel {
             txtNumero.setText(tblDepartamentos.getValueAt(fila, 0).toString());
             txtTorre.setText(tblDepartamentos.getValueAt(fila, 1).toString());
             txtAlicuota.setText(tblDepartamentos.getValueAt(fila, 2).toString());
-            chkOcupado.setSelected(tblDepartamentos.getValueAt(fila, 3).toString().equals("Sí"));
+            chkOcupado.setSelected(tblDepartamentos.getValueAt(fila, 3).toString().equals("Ocupado"));
         }
     }
 
@@ -242,7 +242,7 @@ public class PnlDepartamentos extends JPanel {
                 departamento.getNumero(),
                 departamento.getTorre(),
                 departamento.getAlicuotaBase(),
-                departamento.isOcupado() ? "Sí" : "No"
+                departamento.isOcupado() ? "Ocupado" : "Disponible"
             });
         }
     }
