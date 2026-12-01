@@ -1,112 +1,137 @@
 package view;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JButton;
-import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
+import model.Rol;
 import model.Usuario;
 
 public class FrmPrincipal extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    private JPanel contentPane;
     private final Usuario usuarioActual;
+    private JPanel pnlContenido;
+    private CardLayout cardLayout;
+
+    private JButton btnDepartamentos;
+    private JButton btnResidentes;
+    private JButton btnAlicuotas;
 
     public FrmPrincipal(Usuario usuarioActual) {
-
         this.usuarioActual = usuarioActual;
 
         setTitle("CONDOADMIN - Conjunto Residencial Vista Verde");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setBounds(100, 100, 1000, 650);
+        setSize(1000, 650);
         setLocationRelativeTo(null);
 
-        contentPane = new JPanel();
+        JPanel contentPane = new JPanel(new BorderLayout());
         contentPane.setBackground(EstilosUI.FONDO_GENERAL);
-        contentPane.setBorder(new EmptyBorder(20, 20, 20, 20));
-        contentPane.setLayout(new BorderLayout(0, 20));
         setContentPane(contentPane);
+
+        // 1. Barra superior (NORTH)
+        JPanel pnlSuperior = new JPanel(new BorderLayout());
+        pnlSuperior.setBackground(EstilosUI.AZUL_OSCURO);
+        pnlSuperior.setBorder(new EmptyBorder(12, 20, 12, 20));
+
+        JLabel lblSistema = new JLabel("CONDOADMIN  |  Vista Verde");
+        lblSistema.setFont(EstilosUI.bold(16f));
+        lblSistema.setForeground(Color.WHITE);
+        pnlSuperior.add(lblSistema, BorderLayout.WEST);
+
+        JPanel pnlUsuario = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
+        pnlUsuario.setOpaque(false);
+
+        String infoUsuario = (usuarioActual != null)
+                ? "Usuario: " + usuarioActual.getUsername() + " (" + usuarioActual.getRol() + ")"
+                : "Vista previa de diseño";
+        JLabel lblUsuario = new JLabel(infoUsuario);
+        lblUsuario.setFont(EstilosUI.regular(13f));
+        lblUsuario.setForeground(Color.WHITE);
+
+        JButton btnCerrarSesion = new JButton("Cerrar Sesión");
+        EstilosUI.estilizarBoton(btnCerrarSesion, EstilosUI.ROJO_ELIMINAR);
+        btnCerrarSesion.setPreferredSize(new Dimension(130, 30));
+        btnCerrarSesion.addActionListener(e -> {
+            new FrmLogin().setVisible(true);
+            dispose();
+        });
+
+        pnlUsuario.add(lblUsuario);
+        pnlUsuario.add(btnCerrarSesion);
+        pnlSuperior.add(pnlUsuario, BorderLayout.EAST);
+        contentPane.add(pnlSuperior, BorderLayout.NORTH);
+
+        // 2. Menú lateral izquierdo (WEST)
+        JPanel pnlLateral = new JPanel(new BorderLayout());
+        pnlLateral.setBackground(new Color(235, 240, 246));
+        pnlLateral.setPreferredSize(new Dimension(215, 0));
+        pnlLateral.setBorder(new EmptyBorder(20, 15, 20, 15));
+
+        JPanel pnlMenuBotones = new JPanel(new GridLayout(3, 1, 0, 12));
+        pnlMenuBotones.setOpaque(false);
+
+        btnDepartamentos = new JButton("Departamentos");
+        btnResidentes = new JButton("Residentes");
+        btnAlicuotas = new JButton("Alícuotas y Pagos");
+
+        EstilosUI.estilizarBoton(btnDepartamentos, EstilosUI.AZUL_GUARDAR);
+        EstilosUI.estilizarBoton(btnResidentes, EstilosUI.AZUL_GUARDAR);
+        EstilosUI.estilizarBoton(btnAlicuotas, EstilosUI.AZUL_GUARDAR);
+
+        btnDepartamentos.setPreferredSize(new Dimension(185, 42));
+        btnResidentes.setPreferredSize(new Dimension(185, 42));
+        btnAlicuotas.setPreferredSize(new Dimension(185, 42));
+
+        pnlMenuBotones.add(btnDepartamentos);
+        pnlMenuBotones.add(btnResidentes);
+        pnlMenuBotones.add(btnAlicuotas);
+        pnlLateral.add(pnlMenuBotones, BorderLayout.NORTH);
+        contentPane.add(pnlLateral, BorderLayout.WEST);
+
+        cardLayout = new CardLayout();
+        pnlContenido = new JPanel(cardLayout);
+        pnlContenido.setBackground(EstilosUI.FONDO_GENERAL);
+
+        pnlContenido.add(new PnlDepartamentos(), "DEPARTAMENTOS");
+        pnlContenido.add(new PnlResidentes(), "RESIDENTES");
+        pnlContenido.add(new PnlAlicuotasPagos(usuarioActual), "ALICUOTAS");
+        contentPane.add(pnlContenido, BorderLayout.CENTER);
+
+        btnDepartamentos.addActionListener(e -> cardLayout.show(pnlContenido, "DEPARTAMENTOS"));
+        btnResidentes.addActionListener(e -> cardLayout.show(pnlContenido, "RESIDENTES"));
+        btnAlicuotas.addActionListener(e -> cardLayout.show(pnlContenido, "ALICUOTAS"));
 
         configurarPermisosPorRol();
     }
 
     private void configurarPermisosPorRol() {
-
-        String info = (usuarioActual != null)
-                ? "Bienvenido, " + usuarioActual.getUsername()
-                        + " | Rol: " + usuarioActual.getRol()
-                : "Vista previa de diseño";
-
-        JLabel lblBienvenida = new JLabel(info, SwingConstants.CENTER);
-        lblBienvenida.setFont(EstilosUI.bold(18f));
-        contentPane.add(lblBienvenida, BorderLayout.NORTH);
-
-        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 80));
-        panelBotones.setOpaque(false);
-
-        JButton btnDepartamentos = new JButton("Gestión de Departamentos");
-        JButton btnResidentes = new JButton("Gestión de Residentes");
-        JButton btnAlicuotas = new JButton("Alícuotas y Pagos");
-
-        btnDepartamentos.setFont(EstilosUI.bold(14f));
-        btnResidentes.setFont(EstilosUI.bold(14f));
-        btnAlicuotas.setFont(EstilosUI.bold(14f));
-
-        btnDepartamentos.setPreferredSize(new java.awt.Dimension(250, 60));
-        btnResidentes.setPreferredSize(new java.awt.Dimension(250, 60));
-        btnAlicuotas.setPreferredSize(new java.awt.Dimension(250, 60));
-
-        //acceso segun los roles
-        if (usuarioActual != null) {
-            if (usuarioActual.getRol() == model.Rol.RESIDENTE) {
-                btnDepartamentos.setVisible(false);
-                btnResidentes.setVisible(false);
-            } else if (usuarioActual.getRol() == model.Rol.GUARDIANIA) {
-                btnDepartamentos.setVisible(false);
-                btnAlicuotas.setVisible(false);
-            }
+        if (usuarioActual == null) {
+            cardLayout.show(pnlContenido, "DEPARTAMENTOS");
+            return;
         }
-        
-        // Abrir ventana de Departamentos
-        btnDepartamentos.addActionListener(e -> {
 
-            JFrame ventana = new JFrame("Gestión de Departamentos");
-
-            ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            ventana.setContentPane(new PnlDepartamentos());
-            ventana.setSize(700, 400);
-            ventana.setLocationRelativeTo(this);
-            ventana.setVisible(true);
-        });
-        
-        // Abrir ventana de Residentes
-        btnResidentes.addActionListener(e -> {
-
-            PnlResidentes ventana = new PnlResidentes();
-            ventana.setVisible(true);
-        });
-        
-        //panel de alicuotas
-        btnAlicuotas.addActionListener(e -> {
-            JFrame ventana = new JFrame("Gestión de Alícuotas y Pagos");
-            ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            ventana.setContentPane(new PnlAlicuotasPagos(usuarioActual));
-            ventana.setSize(770, 490);
-            ventana.setLocationRelativeTo(this);
-            ventana.setVisible(true);
-        });
-
-        panelBotones.add(btnDepartamentos);
-        panelBotones.add(btnResidentes);
-        panelBotones.add(btnAlicuotas);
-
-        contentPane.add(panelBotones, BorderLayout.CENTER);
+        if (usuarioActual.getRol() == Rol.RESIDENTE) {
+            btnDepartamentos.setVisible(false);
+            btnResidentes.setVisible(false);
+            cardLayout.show(pnlContenido, "ALICUOTAS");
+        } else if (usuarioActual.getRol() == Rol.GUARDIANIA) {
+            btnDepartamentos.setVisible(false);
+            btnAlicuotas.setVisible(false);
+            cardLayout.show(pnlContenido, "RESIDENTES");
+        } else {
+            cardLayout.show(pnlContenido, "DEPARTAMENTOS");
+        }
     }
 }
