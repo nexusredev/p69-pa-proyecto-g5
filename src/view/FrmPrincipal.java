@@ -53,13 +53,27 @@ public class FrmPrincipal extends JFrame {
 
         JButton btnDepartamentos = new JButton("Gestión de Departamentos");
         JButton btnResidentes = new JButton("Gestión de Residentes");
+        JButton btnAlicuotas = new JButton("Alícuotas y Pagos");
 
         btnDepartamentos.setFont(EstilosUI.bold(14f));
         btnResidentes.setFont(EstilosUI.bold(14f));
+        btnAlicuotas.setFont(EstilosUI.bold(14f));
 
         btnDepartamentos.setPreferredSize(new java.awt.Dimension(250, 60));
         btnResidentes.setPreferredSize(new java.awt.Dimension(250, 60));
+        btnAlicuotas.setPreferredSize(new java.awt.Dimension(250, 60));
 
+        //acceso segun los roles
+        if (usuarioActual != null) {
+            if (usuarioActual.getRol() == model.Rol.RESIDENTE) {
+                btnDepartamentos.setVisible(false);
+                btnResidentes.setVisible(false);
+            } else if (usuarioActual.getRol() == model.Rol.GUARDIANIA) {
+                btnDepartamentos.setVisible(false);
+                btnAlicuotas.setVisible(false);
+            }
+        }
+        
         // Abrir ventana de Departamentos
         btnDepartamentos.addActionListener(e -> {
 
@@ -71,16 +85,27 @@ public class FrmPrincipal extends JFrame {
             ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
         });
-
+        
         // Abrir ventana de Residentes
         btnResidentes.addActionListener(e -> {
 
             PnlResidentes ventana = new PnlResidentes();
             ventana.setVisible(true);
         });
+        
+        //panel de alicuotas
+        btnAlicuotas.addActionListener(e -> {
+            JFrame ventana = new JFrame("Gestión de Alícuotas y Pagos");
+            ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            ventana.setContentPane(new PnlAlicuotasPagos(usuarioActual));
+            ventana.setSize(770, 490);
+            ventana.setLocationRelativeTo(this);
+            ventana.setVisible(true);
+        });
 
         panelBotones.add(btnDepartamentos);
         panelBotones.add(btnResidentes);
+        panelBotones.add(btnAlicuotas);
 
         contentPane.add(panelBotones, BorderLayout.CENTER);
     }
