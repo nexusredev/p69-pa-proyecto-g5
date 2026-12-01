@@ -177,11 +177,15 @@ public class PnlAlicuotasPagos extends JPanel {
 
     private void aplicarPermisosRol() {
         if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE) {
-            // Un residente no puede generar alícuotas generales, solo pagar las suyas
+            // El residente solo puede realizar consultas
             cmbDepartamento.setEnabled(false);
             txtMesAnio.setEnabled(false);
             txtMontoBase.setEnabled(false);
-            btnGenerar.setEnabled(false);
+            btnGenerar.setEnabled(false);    
+            txtIdAlicuotaPago.setEnabled(false);
+            txtMontoPagar.setEnabled(false);
+            cmbMetodoPago.setEnabled(false);
+            btnPagar.setEnabled(false);
         }
     }
 
@@ -237,6 +241,9 @@ public class PnlAlicuotasPagos extends JPanel {
     }
 
     private void seleccionarAlicuotaDeTabla() {
+    	if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE) {
+            return;
+        }
         int fila = tblAlicuotas.getSelectedRow();
         if (fila != -1) {
             String id = tblAlicuotas.getValueAt(fila, 0).toString();
