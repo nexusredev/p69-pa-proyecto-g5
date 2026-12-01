@@ -246,4 +246,8 @@ public class PnlDepartamentos extends JPanel {
             });
         }
     }
+
+    public void refrescarDatos() {
+        cargarDepartamentos();
+    }
 }

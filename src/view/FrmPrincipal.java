@@ -28,6 +28,10 @@ public class FrmPrincipal extends JFrame {
     private JButton btnResidentes;
     private JButton btnAlicuotas;
 
+    private PnlDepartamentos pnlDepartamentos;
+    private PnlResidentes pnlResidentes;
+    private PnlAlicuotasPagos pnlAlicuotas;
+
     public FrmPrincipal(Usuario usuarioActual) {
         this.usuarioActual = usuarioActual;
 
@@ -104,14 +108,27 @@ public class FrmPrincipal extends JFrame {
         pnlContenido = new JPanel(cardLayout);
         pnlContenido.setBackground(EstilosUI.FONDO_GENERAL);
 
-        pnlContenido.add(new PnlDepartamentos(), "DEPARTAMENTOS");
-        pnlContenido.add(new PnlResidentes(), "RESIDENTES");
-        pnlContenido.add(new PnlAlicuotasPagos(usuarioActual), "ALICUOTAS");
+        pnlDepartamentos = new PnlDepartamentos();
+        pnlResidentes = new PnlResidentes();
+        pnlAlicuotas = new PnlAlicuotasPagos(usuarioActual);
+
+        pnlContenido.add(pnlDepartamentos, "DEPARTAMENTOS");
+        pnlContenido.add(pnlResidentes, "RESIDENTES");
+        pnlContenido.add(pnlAlicuotas, "ALICUOTAS");
         contentPane.add(pnlContenido, BorderLayout.CENTER);
 
-        btnDepartamentos.addActionListener(e -> cardLayout.show(pnlContenido, "DEPARTAMENTOS"));
-        btnResidentes.addActionListener(e -> cardLayout.show(pnlContenido, "RESIDENTES"));
-        btnAlicuotas.addActionListener(e -> cardLayout.show(pnlContenido, "ALICUOTAS"));
+        btnDepartamentos.addActionListener(e -> {
+            pnlDepartamentos.refrescarDatos();
+            cardLayout.show(pnlContenido, "DEPARTAMENTOS");
+        });
+        btnResidentes.addActionListener(e -> {
+            pnlResidentes.refrescarDatos();
+            cardLayout.show(pnlContenido, "RESIDENTES");
+        });
+        btnAlicuotas.addActionListener(e -> {
+            pnlAlicuotas.refrescarDatos();
+            cardLayout.show(pnlContenido, "ALICUOTAS");
+        });
 
         configurarPermisosPorRol();
     }
@@ -125,12 +142,15 @@ public class FrmPrincipal extends JFrame {
         if (usuarioActual.getRol() == Rol.RESIDENTE) {
             btnDepartamentos.setVisible(false);
             btnResidentes.setVisible(false);
+            pnlAlicuotas.refrescarDatos();
             cardLayout.show(pnlContenido, "ALICUOTAS");
         } else if (usuarioActual.getRol() == Rol.GUARDIANIA) {
             btnDepartamentos.setVisible(false);
             btnAlicuotas.setVisible(false);
+            pnlResidentes.refrescarDatos();
             cardLayout.show(pnlContenido, "RESIDENTES");
         } else {
+            pnlDepartamentos.refrescarDatos();
             cardLayout.show(pnlContenido, "DEPARTAMENTOS");
         }
     }

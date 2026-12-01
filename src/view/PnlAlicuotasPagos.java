@@ -1,6 +1,8 @@
 package view;
+
 import java.awt.Color;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -14,6 +16,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 
+import controller.ControladorDepartamento;
 import controller.ControladorPago;
 import model.Alicuota;
 import model.Departamento;
@@ -176,12 +179,11 @@ public class PnlAlicuotasPagos extends JPanel {
     }
 
     private void aplicarPermisosRol() {
-        if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE) {
-            // El residente solo puede realizar consultas
+        if (usuarioActual != null && usuarioActual.getRol() != Rol.ADMINISTRACION) {
             cmbDepartamento.setEnabled(false);
             txtMesAnio.setEnabled(false);
             txtMontoBase.setEnabled(false);
-            btnGenerar.setEnabled(false);    
+            btnGenerar.setEnabled(false);
             txtIdAlicuotaPago.setEnabled(false);
             txtMontoPagar.setEnabled(false);
             cmbMetodoPago.setEnabled(false);
@@ -191,8 +193,8 @@ public class PnlAlicuotasPagos extends JPanel {
 
     private void cargarComboDepartamentos() {
         cmbDepartamento.removeAllItems();
-        List<Departamento> deptos = controlador.listarDepartamentos();
-        for (Departamento d : deptos) {
+        ControladorDepartamento ctrlDepto = new ControladorDepartamento();
+        for (Departamento d : ctrlDepto.listarDepartamentos()) {
             cmbDepartamento.addItem(d.getNumero());
         }
         actualizarInfoDepartamento();
@@ -200,13 +202,16 @@ public class PnlAlicuotasPagos extends JPanel {
 
     private void actualizarInfoDepartamento() {
         if (cmbDepartamento.getSelectedItem() == null) {
+            lblResidenteInfo.setText("Residente: -");
+            txtMontoBase.setText("");
             return;
         }
         String numDepto = cmbDepartamento.getSelectedItem().toString();
         String nombreResidente = controlador.obtenerNombreResidentePorDepto(numDepto);
         lblResidenteInfo.setText("Residente: " + nombreResidente);
 
-        for (Departamento d : controlador.listarDepartamentos()) {
+        ControladorDepartamento ctrlDepto = new ControladorDepartamento();
+        for (Departamento d : ctrlDepto.listarDepartamentos()) {
             if (d.getNumero().equals(numDepto)) {
                 txtMontoBase.setText(String.valueOf(d.getAlicuotaBase()));
                 break;
@@ -241,7 +246,7 @@ public class PnlAlicuotasPagos extends JPanel {
     }
 
     private void seleccionarAlicuotaDeTabla() {
-    	if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE) {
+        if (usuarioActual != null && usuarioActual.getRol() != Rol.ADMINISTRACION) {
             return;
         }
         int fila = tblAlicuotas.getSelectedRow();
@@ -272,32 +277,42 @@ public class PnlAlicuotasPagos extends JPanel {
                 txtMontoPagar.setText("");
                 JOptionPane.showMessageDialog(this, "Pago registrado exitosamente (" + idPago + ").");
             } else {
-            JOptionPane.showMessageDialog(this, "No se pudo procesar el pago. Verifique que el monto no supere el saldo pendiente o que no esté pagada.");
+                JOptionPane.showMessageDialog(this, "No se pudo procesar el pago. Verifique que el monto no supere el saldo pendiente o que no esté pagada.");
             }
-            } catch (NumberFormatException ex) {
+        } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Ingrese un monto válido a pagar.");
-            }
-            }
-            private void cargarTablaAlicuotas() {
-            	DefaultTableModel modelo = (DefaultTableModel) tblAlicuotas.getModel();
-            	modelo.setRowCount(0);
-            	List<Alicuota> lista;
-            	if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE && usuarioActual.getNumeroDepartamento() != null) {
-            		lista = controlador.listarAlicuotasPorDepartamento(usuarioActual.getNumeroDepartamento());
-            } else {
-            	lista = controlador.listarAlicuotas();
-            }
-            	for (Alicuota a : lista) {
-            		String residente = controlador.obtenerNombreResidentePorDepto(a.getNumeroDepartamento());
-            		modelo.addRow(new Object[] {
-            				a.getIdAlicuota(),
-            				a.getNumeroDepartamento(),
-            				residente,
-            				a.getMesAnio(),
-            				a.getMontoBase(),
-            				a.getSaldoPendiente(),
-            				a.isPagada() ? "PAGADA" : "PENDIENTE"
-            		});
-            	}
-            }
+        }
+    }
+
+    private void cargarTablaAlicuotas() {
+        DefaultTableModel modelo = (DefaultTableModel) tblAlicuotas.getModel();
+        modelo.setRowCount(0);
+        List<Alicuota> lista;
+        if (usuarioActual != null && usuarioActual.getRol() == Rol.RESIDENTE) {
+            String depto = usuarioActual.getNumeroDepartamento();
+            lista = (depto != null && !depto.isEmpty())
+                    ? controlador.listarAlicuotasPorDepartamento(depto)
+                    : Collections.emptyList();
+        } else {
+            lista = controlador.listarAlicuotas();
+        }
+        for (Alicuota a : lista) {
+            String residente = controlador.obtenerNombreResidentePorDepto(a.getNumeroDepartamento());
+            modelo.addRow(new Object[] {
+                a.getIdAlicuota(),
+                a.getNumeroDepartamento(),
+                residente,
+                a.getMesAnio(),
+                a.getMontoBase(),
+                a.getSaldoPendiente(),
+                a.isPagada() ? "PAGADA" : "PENDIENTE"
+            });
+        }
+    }
+
+    public void refrescarDatos() {
+        this.controlador = new ControladorPago();
+        cargarComboDepartamentos();
+        cargarTablaAlicuotas();
+    }
 }

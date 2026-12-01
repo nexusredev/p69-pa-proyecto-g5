@@ -256,4 +256,9 @@ public class PnlResidentes extends JPanel {
             cmbDepartamento.addItem(d.getNumero());
         }
     }
+
+    public void refrescarDatos() {
+        cargarComboDepartamentos();
+        cargarResidentes();
+    }
 }
